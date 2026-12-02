@@ -98,6 +98,9 @@ export const updateResume = async (req,res) => {
       const {resumeId, resumeData, removeBackground} = req.body;
       const image = req.file;
 
+      console.log("Uploaded Image:", image);
+      console.log("Remove Background:", removeBackground);
+
       let resumeDataCopy;
       if (typeof resumeData === 'string'){
          resumeDataCopy = await JSON.parse(resumeData)
