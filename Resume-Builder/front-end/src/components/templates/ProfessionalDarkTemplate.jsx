@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   Mail,
@@ -131,10 +130,10 @@ const ProfessionalDarkTemplate = ({
       </header>
 
       {/* MAIN BODY */}
-      <div className="grid grid-cols-1 sm:grid-cols-[35%_65%]">
+      <div className="grid grid-cols-[35%_65%]">
 
         {/* LEFT SIDEBAR */}
-        <aside className="bg-[#f4f5f7] p-6 md:p-7 space-y-8">
+        <aside className="min-w-0 bg-[#f4f5f7] p-6 md:p-7 space-y-8">
 
           {/* Skills */}
           {data.skills?.length > 0 && (
@@ -225,7 +224,7 @@ const ProfessionalDarkTemplate = ({
         </aside>
 
         {/* RIGHT CONTENT */}
-        <main className="p-6 md:p-8 space-y-8">
+        <main className="min-w-0 p-6 md:p-8 space-y-8">
 
           {/* Summary */}
           {data.professional_summary && (
@@ -342,4 +341,3 @@ const ProfessionalDarkTemplate = ({
 };
 
 export default ProfessionalDarkTemplate;
-

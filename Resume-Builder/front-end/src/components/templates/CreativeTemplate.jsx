@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   Mail,
@@ -10,7 +9,6 @@ import {
   GraduationCap,
   FolderKanban,
   User,
-  Sparkles,
 } from "lucide-react";
 
 const CreativeTemplate = ({ data, accentColor = "#7c3aed" }) => {
@@ -28,11 +26,11 @@ const CreativeTemplate = ({ data, accentColor = "#7c3aed" }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col overflow-hidden bg-white text-gray-800 shadow-sm md:flex-row">
+    <div className="mx-auto flex w-full max-w-4xl flex-row overflow-hidden bg-white text-gray-800 shadow-sm">
 
       {/* Left Sidebar */}
       <aside
-        className="w-full p-7 text-white md:w-[32%]"
+        className="w-[32%] shrink-0 p-7 text-white"
         style={{ backgroundColor: accentColor }}
       >
         {/* Profile Image */}
@@ -70,7 +68,7 @@ const CreativeTemplate = ({ data, accentColor = "#7c3aed" }) => {
             {info.location && (
               <div className="flex items-start gap-2">
                 <MapPin size={15} className="mt-0.5 shrink-0" />
-                <span>{info.location}</span>
+                <span className="break-words">{info.location}</span>
               </div>
             )}
 
@@ -112,7 +110,7 @@ const CreativeTemplate = ({ data, accentColor = "#7c3aed" }) => {
       </aside>
 
       {/* Right Content */}
-      <main className="min-w-0 flex-1 space-y-7 p-7 sm:p-9">
+      <main className="w-[68%] min-w-0 flex-1 space-y-7 p-7 sm:p-9">
 
         {/* Summary */}
         {data.professional_summary && (
@@ -248,4 +246,3 @@ const CreativeTemplate = ({ data, accentColor = "#7c3aed" }) => {
 };
 
 export default CreativeTemplate;
-

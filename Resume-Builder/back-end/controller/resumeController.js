@@ -97,6 +97,8 @@ export const updateResume = async (req,res) => {
       const userId = req.userId;
       const {resumeId, resumeData, removeBackground} = req.body;
       const image = req.file;
+      const shouldRemoveBackground =
+      removeBackground === 'true' || removeBackground === true;
 
 
       let resumeDataCopy;
@@ -116,7 +118,7 @@ export const updateResume = async (req,res) => {
            folder: 'user-resumes',
            transformation:{
             pre:'w-300,h-300,fo-face,z-0.75' +
-            (removeBackground ? ',e-bgremove': '')
+           (shouldRemoveBackground ? ',e-bgremove': '')
            }
 });
             resumeDataCopy.personal_info.image = response.url;
