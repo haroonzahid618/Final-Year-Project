@@ -35,10 +35,14 @@ const ResumePreview = ({ data, templates, accentColor, classes = '' }) => {
 
     useEffect(() => {
 
+        if (!containerRef.current || !previewRef.current) return;
+
         const updateSize = () => {
             if (!containerRef.current || !previewRef.current) return;
 
             const availableWidth = containerRef.current.clientWidth;
+
+            if (!availableWidth) return;
 
             const newScale = Math.min(1, availableWidth / A4_WIDTH);
 
@@ -51,17 +55,19 @@ const ResumePreview = ({ data, templates, accentColor, classes = '' }) => {
 
         updateSize();
 
-        const observer = new ResizeObserver(updateSize);
+        const observer = new ResizeObserver(() => {
+            updateSize();
+        });
 
-        if (containerRef.current) {
-            observer.observe(containerRef.current);
-        }
+        observer.observe(containerRef.current);
+        observer.observe(previewRef.current);
 
-        if (previewRef.current) {
-            observer.observe(previewRef.current);
-        }
+        window.addEventListener('resize', updateSize);
 
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', updateSize);
+        };
 
     }, [data, templates, accentColor]);
 
@@ -132,10 +138,11 @@ const ResumePreview = ({ data, templates, accentColor, classes = '' }) => {
     return (
         <div
             ref={containerRef}
-            className="resume-preview-container w-full bg-gray-100"
+            className="resume-preview-container w-full min-w-0 max-w-full bg-gray-100"
             style={{
                 height: `${previewHeight}px`,
-                overflow: 'hidden'
+                overflow: 'hidden',
+                position: 'relative'
             }}
         >
             <div
@@ -182,6 +189,8 @@ const ResumePreview = ({ data, templates, accentColor, classes = '' }) => {
                     .resume-preview-container {
                         height: auto !important;
                         overflow: visible !important;
+                        position: static !important;
+                        width: 100% !important;
                     }
 
                     body *:not(#resume-preview, #resume-preview *) {

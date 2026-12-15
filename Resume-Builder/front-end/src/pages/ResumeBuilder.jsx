@@ -23,7 +23,7 @@ import toast from 'react-hot-toast';
 
 const ResumeBuilder = () => {
   const { resumeId } = useParams();
-  const { token } = useSelector(state => state.auth)
+  const { token } = useSelector(state => state.auth);
 
   const [resumeData, setResumeData] = useState({
     _id: '',
@@ -34,7 +34,7 @@ const ResumeBuilder = () => {
     project: [],
     education: [],
     skills: [],
-    template: 'classic', // Fixed typo: temple -> template
+    template: 'classic',
     accent_color: '#3B82F6',
     public: false
   });
@@ -43,19 +43,6 @@ const ResumeBuilder = () => {
   const [careerResults, setCareerResults] = useState([]);
   const [showCareerPopup, setShowCareerPopup] = useState(false);
   const [showQRPopup, setShowQRPopup] = useState(false);
-
-  const loadExistingResume = async () => {
-    try {
-      const { data } = await api.get('/api/resumes/get/' + resumeId, { headers: { Authorization: token } })
-      if (data.resume) {
-        setResumeData(data.resume)
-        document.title = data.resume.title;
-      }
-    } catch (error) {
-      console.log(error.message)
-    }
-  };
-
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
 
   const sections = [
@@ -69,6 +56,21 @@ const ResumeBuilder = () => {
 
   const activeSection = sections[activeSectionIndex];
 
+  const loadExistingResume = async () => {
+    try {
+      const { data } = await api.get('/api/resumes/get/' + resumeId, {
+        headers: { Authorization: token }
+      });
+
+      if (data.resume) {
+        setResumeData(data.resume);
+        document.title = data.resume.title;
+      }
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
+
   useEffect(() => {
     loadExistingResume();
   }, [resumeId]);
@@ -77,13 +79,23 @@ const ResumeBuilder = () => {
     try {
       const formData = new FormData();
       formData.append('resumeId', resumeId);
-      formData.append('resumeData', JSON.stringify({ public: !resumeData.public }));
+      formData.append(
+        'resumeData',
+        JSON.stringify({ public: !resumeData.public })
+      );
 
-      const { data } = await api.put('/api/resumes/update', formData, { headers: { Authorization: token } })
-      setResumeData({ ...resumeData, public: !resumeData.public })
-      toast.success(data.message)
+      const { data } = await api.put('/api/resumes/update', formData, {
+        headers: { Authorization: token }
+      });
+
+      setResumeData(prev => ({
+        ...prev,
+        public: !prev.public
+      }));
+
+      toast.success(data.message);
     } catch (error) {
-      console.error('Error saving resume:', error)
+      console.error('Error saving resume:', error);
     }
   };
 
@@ -92,7 +104,10 @@ const ResumeBuilder = () => {
     const resumeUrl = frontendUrl + '/view/' + resumeId;
 
     if (navigator.share) {
-      navigator.share({ url: resumeUrl, text: 'Check out my resume!' });
+      navigator.share({
+        url: resumeUrl,
+        text: 'Check out my resume!'
+      });
     } else {
       alert('Share is not supported in this browser. Link copied or use preview mode.');
     }
@@ -103,8 +118,6 @@ const ResumeBuilder = () => {
   };
 
   const resumeUrl = `${window.location.origin}/view/${resumeId}`;
-
-
 
   const generateDesign = () => {
     const templates = [
@@ -142,8 +155,9 @@ const ResumeBuilder = () => {
       let updatedResumeData = structuredClone(resumeData);
 
       if (typeof resumeData.personal_info.image === 'object') {
-        delete updatedResumeData.personal_info.image
+        delete updatedResumeData.personal_info.image;
       }
+
       const formData = new FormData();
 
       formData.append('resumeId', resumeId);
@@ -170,7 +184,6 @@ const ResumeBuilder = () => {
       toast.error(error?.response?.data?.message || error.message);
     }
   };
-
 
   const analyzeCareer = async () => {
     try {
@@ -202,37 +215,49 @@ const ResumeBuilder = () => {
   };
 
   return (
-    <div>
-      <div className='max-w-7xl mx-auto px-4 py-6'>
-        <Link to='/app' className='inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all'>
-          <ArrowLeftIcon className='size-4' />
+    <div className="w-full min-w-0 overflow-x-hidden">
+
+      {/* Back to Dashboard */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-6">
+        <Link
+          to="/app"
+          className="inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all"
+        >
+          <ArrowLeftIcon className="size-4" />
           <p>Back to Dashboard</p>
         </Link>
       </div>
 
-      <div className='max-w-7xl mx-auto px-4 pb-8'>
-        <div className='grid lg:grid-cols-12 gap-8'>
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 pb-8 min-w-0">
 
-          {/* Left side - Form */}
-          <div className='relative lg:col-span-5 rounded-lg overflow-hidden'>
-            <div className='bg-white rounded-lg shadow-sm border border-gray-200 p-6 pt-1'>
-              <hr className='absolute right-0 left-0 top-0 border-2 border-gray-200' />
+        {/* Responsive Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 w-full min-w-0">
 
-              {/* Fixed Progress Bar Calculation */}
+          {/* Left Side - Form */}
+          <div className="relative w-full min-w-0 lg:col-span-5 rounded-lg overflow-hidden">
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6 pt-1">
+
+              <hr className="absolute right-0 left-0 top-0 border-2 border-gray-200" />
+
               <hr
-                className='absolute top-0 left-0 h-1 bg-gradient-to-r from-green-500 to-green-600 border-none transition-all duration-500'
-                style={{ width: `${(activeSectionIndex / (sections.length - 1)) * 100}%` }}
+                className="absolute top-0 left-0 h-1 bg-gradient-to-r from-green-500 to-green-600 border-none transition-all duration-500"
+                style={{
+                  width: `${(activeSectionIndex / (sections.length - 1)) * 100}%`
+                }}
               />
 
-              <div className='flex justify-between items-center mb-6 border-b border-gray-300 py-3'>
-                <div className='flex items-center gap-2'>
+              {/* Form Navigation */}
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-6 border-b border-gray-300 py-3">
 
+                <div className="flex items-center gap-2 min-w-0">
                   <TemplatesSelector
                     selectTemplates={resumeData.template}
                     onChange={(template) => {
                       setResumeData(prev => ({ ...prev, template }));
                     }}
                   />
+
                   <ColorPicker
                     selectedColor={resumeData.accent_color}
                     onChange={(color) => {
@@ -240,39 +265,53 @@ const ResumeBuilder = () => {
                     }}
                   />
                 </div>
-                <div className='flex items-center gap-1'>
+
+                <div className="flex items-center gap-1">
                   {activeSectionIndex > 0 && (
                     <button
                       onClick={() => setActiveSectionIndex(prev => Math.max(prev - 1, 0))}
-                      className='flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all'
+                      className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all"
                     >
-                      <ChevronLeft className='size-4' /> Previous
+                      <ChevronLeft className="size-4" />
+                      Previous
                     </button>
                   )}
 
                   <button
                     onClick={() => setActiveSectionIndex(prev => Math.min(prev + 1, sections.length - 1))}
-                    className='flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all disabled:opacity-40'
+                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition-all disabled:opacity-40"
                     disabled={activeSectionIndex === sections.length - 1}
                   >
-                    Next <ChevronRight className='size-4' />
+                    Next
+                    <ChevronRight className="size-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Dynamic Active Form Renderer */}
-              <div className='space-y-6'>
+              {/* Active Form */}
+              <div className="space-y-6 min-w-0">
+
                 {activeSection.id === 'personal' && (
                   <PersonalInfo
                     data={resumeData.personal_info}
-                    onChange={(data) => setResumeData(prev => ({ ...prev, personal_info: data }))}
+                    onChange={(data) =>
+                      setResumeData(prev => ({
+                        ...prev,
+                        personal_info: data
+                      }))
+                    }
                   />
                 )}
 
                 {activeSection.id === 'summary' && (
                   <ProfessionalSummaryForm
                     data={resumeData.professional_summary}
-                    onChange={(data) => setResumeData(prev => ({ ...prev, professional_summary: data }))}
+                    onChange={(data) =>
+                      setResumeData(prev => ({
+                        ...prev,
+                        professional_summary: data
+                      }))
+                    }
                     setResumeData={setResumeData}
                     fullResumeData={resumeData}
                   />
@@ -281,47 +320,70 @@ const ResumeBuilder = () => {
                 {activeSection.id === 'experience' && (
                   <ExperienceForm
                     data={resumeData.experience}
-                    onChange={(data) => setResumeData(prev => ({ ...prev, experience: data }))}
+                    onChange={(data) =>
+                      setResumeData(prev => ({
+                        ...prev,
+                        experience: data
+                      }))
+                    }
                   />
                 )}
 
                 {activeSection.id === 'education' && (
                   <EducationForm
                     data={resumeData.education}
-                    onChange={(data) => setResumeData(prev => ({ ...prev, education: data }))}
+                    onChange={(data) =>
+                      setResumeData(prev => ({
+                        ...prev,
+                        education: data
+                      }))
+                    }
                   />
                 )}
 
                 {activeSection.id === 'project' && (
                   <ProjectForm
                     data={resumeData.project}
-                    onChange={(data) => setResumeData(prev => ({ ...prev, project: data }))}
+                    onChange={(data) =>
+                      setResumeData(prev => ({
+                        ...prev,
+                        project: data
+                      }))
+                    }
                   />
                 )}
 
                 {activeSection.id === 'skills' && (
                   <SkillsForm
                     data={resumeData.skills}
-                    onChange={(data) => setResumeData(prev => ({ ...prev, skills: data }))}
+                    onChange={(data) =>
+                      setResumeData(prev => ({
+                        ...prev,
+                        skills: data
+                      }))
+                    }
                   />
                 )}
+
               </div>
 
               <button
-                onClick={() => { toast.promise(saveResume, { loading: 'Saving...' }) }}
-                className='mt-6 px-4 py-2 text-sm rounded-lg bg-green-100 hover:bg-green-200
-                 text-green-700 font-medium transition-all'
+                onClick={() => {
+                  toast.promise(saveResume, { loading: 'Saving...' });
+                }}
+                className="mt-6 w-full sm:w-auto px-4 py-2 text-sm rounded-lg bg-green-100 hover:bg-green-200 text-green-700 font-medium transition-all"
               >
                 Save Changes
               </button>
+
             </div>
 
+            {/* Career Advisor Popup */}
             {showCareerPopup && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4">
 
-                <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+                <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl">
 
-                  {/* Close Button */}
                   <button
                     onClick={() => setShowCareerPopup(false)}
                     className="absolute right-4 top-4 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-red-500"
@@ -329,7 +391,7 @@ const ResumeBuilder = () => {
                     <X size={22} />
                   </button>
 
-                  <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                  <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 pr-8">
                     AI Career Advisor
                   </h2>
 
@@ -341,14 +403,14 @@ const ResumeBuilder = () => {
                     {careerResults.map((career, index) => (
                       <div
                         key={index}
-                        className="rounded-xl border border-gray-200 p-4"
+                        className="rounded-xl border border-gray-200 p-3 sm:p-4"
                       >
                         <div className="flex justify-between items-center gap-3">
                           <h3 className="font-semibold text-gray-800">
                             {index + 1}. {career.career}
                           </h3>
 
-                          <span className="font-bold text-blue-600">
+                          <span className="font-bold text-blue-600 shrink-0">
                             {career.suitability}%
                           </span>
                         </div>
@@ -376,7 +438,6 @@ const ResumeBuilder = () => {
                           ))}
                         </ul>
 
-                        {/* Skills to Improve / Learn */}
                         <p className="mt-4 text-sm font-semibold text-gray-700">
                           Skills to Improve / Learn:
                         </p>
@@ -389,58 +450,64 @@ const ResumeBuilder = () => {
                       </div>
                     ))}
                   </div>
-
                 </div>
               </div>
             )}
+
           </div>
-          {/* Right side - Live Preview */}
-          <div className='lg:col-span-7 max-lg:mt-6'>
-            <div className='relative w-full mb-4'>
-              <div className='flex flex-wrap items-center justify-end gap-2'>
+
+          {/* Right Side - Live Preview */}
+          <div className="w-full min-w-0 lg:col-span-7 mt-5 lg:mt-0">
+
+            {/* Action Buttons */}
+            <div className="relative w-full mb-4">
+              <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full min-w-0">
+
                 <button
-                    onClick={generateDesign}
-                    className="flex items-center gap-1 text-sm text-purple-600
-                    bg-gradient-to-br from-purple-50 to-purple-100
-                  hover:from-purple-100 hover:to-purple-200
-                    transition-all px-3 py-2 rounded-lg font-medium"
-                  >
-                    <Sparkles size={15} />
-                    <span className="max-sm:hidden">Generate Design</span>
-                  </button>
+                  onClick={generateDesign}
+                  className="flex shrink-0 items-center gap-1 text-sm text-purple-600 bg-gradient-to-br from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 transition-all px-3 py-2 rounded-lg font-medium"
+                >
+                  <Sparkles size={15} />
+                  <span className="max-sm:hidden">Generate Design</span>
+                </button>
 
                 <button
                   disabled={careerLoading}
                   onClick={analyzeCareer}
-                  className='flex items-center p-2 px-4 gap-2 text-xs
-                  bg-gradient-to-br from-blue-100 to-blue-200
-                text-blue-600 rounded-lg ring-blue-300
-                  hover:ring font-medium disabled:opacity-50'
+                  className="flex shrink-0 items-center p-2 px-3 sm:px-4 gap-2 text-xs bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring font-medium disabled:opacity-50"
                 >
-                  <Sparkles className='size-4' />
+                  <Sparkles className="size-4" />
                   {careerLoading ? 'Analyzing...' : 'AI Resume Analyze'}
                 </button>
+
                 {resumeData.public && (
                   <button
                     onClick={handleShare}
-                    className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring font-medium'
+                    className="flex shrink-0 items-center p-2 px-3 sm:px-4 gap-2 text-xs bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring font-medium"
                   >
-                    <Share2Icon className='size-4' /> Share
+                    <Share2Icon className="size-4" />
+                    Share
                   </button>
                 )}
+
                 <button
                   onClick={changeResumeVisibility}
-                  className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-purple-100 to-purple-200 text-purple-600 rounded-lg ring-purple-300 hover:ring font-medium'
+                  className="flex shrink-0 items-center p-2 px-3 sm:px-4 gap-2 text-xs bg-gradient-to-br from-purple-100 to-purple-200 text-purple-600 rounded-lg ring-purple-300 hover:ring font-medium"
                 >
-                  {resumeData.public ? <EyeIcon className='size-4' /> : <EyeOffIcon className='size-4' />}
+                  {resumeData.public
+                    ? <EyeIcon className="size-4" />
+                    : <EyeOffIcon className="size-4" />}
                   {resumeData.public ? 'Public' : 'Private'}
                 </button>
+
                 <button
                   onClick={downloadResume}
-                  className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-green-100 to-green-200 text-green-600 rounded-lg ring-green-300 hover:ring font-medium'
+                  className="flex shrink-0 items-center p-2 px-3 sm:px-4 gap-2 text-xs bg-gradient-to-br from-green-100 to-green-200 text-green-600 rounded-lg ring-green-300 hover:ring font-medium"
                 >
-                  <Download className='size-4' /> Download PDF
+                  <Download className="size-4" />
+                  Download PDF
                 </button>
+
               </div>
             </div>
 
@@ -449,6 +516,7 @@ const ResumeBuilder = () => {
               templates={resumeData.template}
               accentColor={resumeData.accent_color}
             />
+
           </div>
         </div>
       </div>
