@@ -51,33 +51,47 @@ export const registerUser = async (req, res) => {
 };
 
 // User Login
-//post: /api/users/login
+// POST: /api/users/login
 export const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        // Check required fields
+        if (!email || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            });
+        }
 
-        // Check if user already exists
+        // Find user
         const user = await User.findOne({ email });
 
         if (!user) {
             return res.status(400).json({
-                message: 'Invaild email or password'
+                message: 'Invalid email or password'
             });
         }
 
-        // check password
-        if (!user.comparePassword(password)) {
+        // Compare password with hashed password
+const isPasswordCorrect = await user.comparePassword(password);
+
+if (!isPasswordCorrect) {
+    return res.status(400).json({
+        message: 'Invalid email or password'
+    });
+}
+
+        if (!isPasswordCorrect) {
             return res.status(400).json({
-                message: 'Invaild email or password'
+                message: 'Invalid email or password'
             });
         }
 
-        // Generate token
+        // Generate token only after successful verification
         const token = generateToken(user._id);
+
         user.password = undefined;
 
-        // Send response
         return res.status(200).json({
             message: 'Login successfully',
             token,
@@ -85,7 +99,7 @@ export const loginUser = async (req, res) => {
         });
 
     } catch (error) {
-        return res.status(400).send({
+        return res.status(500).json({
             message: error.message
         });
     }

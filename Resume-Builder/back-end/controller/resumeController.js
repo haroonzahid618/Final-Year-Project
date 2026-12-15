@@ -98,8 +98,6 @@ export const updateResume = async (req,res) => {
       const {resumeId, resumeData, removeBackground} = req.body;
       const image = req.file;
 
-      console.log("Uploaded Image:", image);
-      console.log("Remove Background:", removeBackground);
 
       let resumeDataCopy;
       if (typeof resumeData === 'string'){
@@ -126,11 +124,18 @@ export const updateResume = async (req,res) => {
          
       }
 
+
       const resume = await Resume.findOneAndUpdate({userId , _id: resumeId}, resumeDataCopy ,  { returnDocument: 'after' })
       
       return res.status(200).json({message:'Save Successfully', resume});
 
    } catch (error) {
-      return res.status(400).send({message: error.message}) 
-   }
+    return res.status(400).json({
+        message: error.message
+    });
 }
+}
+
+
+
+
