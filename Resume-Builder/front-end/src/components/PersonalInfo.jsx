@@ -1,7 +1,7 @@
 import { BriefcaseBusiness, Globe, Linkedin, Mail, MapPin, Phone, User } from 'lucide-react'
 import React from 'react'
 
-const PersonalInfo = ({data,onChange,removeBackground,setRemoveBackground}) => {
+const PersonalInfo = ({data,onChange}) => {
     const handleChange = (field,value)=>{
         onChange({...data, [field]: value})
 
@@ -35,21 +35,6 @@ const PersonalInfo = ({data,onChange,removeBackground,setRemoveBackground}) => {
                 <input type="file" accept='image/jpeg ,image/png' className='hidden'
                 onChange={(e)=>handleChange("image", e.target.files[0])} />
             </label>
-            {typeof data.image === 'object' && (
-                <div className='flex flex-col gap-1 pl-4 text-sm'>
-                    <p>Remove Backgorund</p>
-                    <label className='inline-flex items-center gap-3 text-gray-900 cursor-pointer'>
-                        <input type="checkbox" className='sr-only peer' 
-                        onChange={()=>setRemoveBackground(prev => !prev)} checked={removeBackground}/>
-                        <div className='w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-green-600
-                        transition-colors duration-200'>
-                        </div>
-                        <span className='dot absolute left-1 top-1 w-3 h-3 bg-white rounded-full
-                        transition-transform duration-200 ease-in-out peer-checked:translate-x-4'>
-                        </span>
-                    </label>
-                </div>
-            )}
         </div>
         {fields.map((field)=>{
             const Icon = field.icon;

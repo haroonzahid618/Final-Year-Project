@@ -57,7 +57,6 @@ const ResumeBuilder = () => {
   };
 
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
-  const [removeBackground, setRemoveBackground] = useState(false);
 
   const sections = [
     { id: 'personal', name: 'Personal Info', icon: User },
@@ -138,8 +137,6 @@ const ResumeBuilder = () => {
     toast.success("Design Applied Successfully! ✨");
   };
 
-console.log("Remove Background Checked:", removeBackground);
-
   const saveResume = async () => {
     try {
       let updatedResumeData = structuredClone(resumeData);
@@ -151,8 +148,6 @@ console.log("Remove Background Checked:", removeBackground);
 
       formData.append('resumeId', resumeId);
       formData.append('resumeData', JSON.stringify(updatedResumeData));
-
-      formData.append('removeBackground', String(removeBackground));
 
       typeof resumeData.personal_info.image === 'object' &&
         formData.append('image', resumeData.personal_info.image);
@@ -271,8 +266,6 @@ console.log("Remove Background Checked:", removeBackground);
                   <PersonalInfo
                     data={resumeData.personal_info}
                     onChange={(data) => setResumeData(prev => ({ ...prev, personal_info: data }))}
-                    removeBackground={removeBackground}
-                    setRemoveBackground={setRemoveBackground}
                   />
                 )}
 
