@@ -1,6 +1,5 @@
 import { FilePenLineIcon, LoaderCircleIcon, PencilIcon, PlusIcon, Trash2Icon, UploadCloudIcon, UploadIcon, XIcon } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
-import { dummyResumeData } from '../assets/assets';
 import { useNavigate } from 'react-router-dom';
 import api from '../configs/api';
 import toast from 'react-hot-toast';
@@ -101,9 +100,7 @@ const Dashboard = () => {
 
   return (
     <div className='mx-10'>
-      <div className='max-w-7xl mx-10 px-4 py-8'>
-        <p className='text-2xl font-medium  bg-gradient-to-r from-slate-600 to-slate-700
-      bg-clip-text text-transparent sm:hidden'>Welocome, Haroon</p>
+      <div className='max-w-7xl mx-6 px-4 py-8'>
       </div>
 
       <div className='flex mr-5 gap-4'>

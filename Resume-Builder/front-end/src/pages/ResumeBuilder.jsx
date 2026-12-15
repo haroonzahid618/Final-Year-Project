@@ -138,7 +138,7 @@ const ResumeBuilder = () => {
     toast.success("Design Applied Successfully! ✨");
   };
 
-
+console.log("Remove Background Checked:", removeBackground);
 
   const saveResume = async () => {
     try {

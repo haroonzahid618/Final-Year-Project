@@ -37,32 +37,36 @@ const TwoColumnTemplate = ({ data, accentColor = "#2563eb" }) => {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col overflow-hidden bg-white text-gray-800 shadow-sm md:flex-row">
+    <div className="mx-auto flex w-full max-w-4xl flex-row overflow-hidden bg-white text-gray-800 shadow-sm">
 
       {/* Left Column */}
-      <aside className="w-full bg-[#f1f5f9] p-7 md:w-[34%]">
+      <aside className="w-[34%] shrink-0 bg-[#f1f5f9] p-7">
 
         {/* Profile */}
         <div className="mb-8 text-center">
-          {/* {info.image && (
-            <img
-              src={info.image}
-              alt="Profile"
-              className="mx-auto mb-4 h-32 w-32 rounded-full border-4 border-white object-cover shadow-sm"
-            />
-          )} */}
 
-          {data.personal_info?.image && typeof data.personal_info.image === 'string' ? (
-                        <div className="mb-6">
-                            <img src={data.personal_info.image} alt="Profile" className="mx-auto mb-4 h-32 w-32 rounded-full border-4 border-white object-cover shadow-sm" style={{ background: accentColor + '70' }} />
-                        </div>
-                    ) : (
-                        data.personal_info?.image && typeof data.personal_info.image === 'object' ? (
-                            <div className="mb-6">
-                                <img src={URL.createObjectURL(data.personal_info.image)} alt="Profile" className="mx-auto mb-4 h-32 w-32 rounded-full border-4 border-white object-cover shadow-sm" />
-                            </div>
-                        ) : null
-                    )}
+          {data.personal_info?.image &&
+          typeof data.personal_info.image === "string" ? (
+            <div className="mb-6">
+              <img
+                src={data.personal_info.image}
+                alt="Profile"
+                className="mx-auto mb-4 h-32 w-32 rounded-full border-4 border-white object-cover shadow-sm"
+                style={{ background: accentColor + "70" }}
+              />
+            </div>
+          ) : (
+            data.personal_info?.image &&
+            typeof data.personal_info.image === "object" ? (
+              <div className="mb-6">
+                <img
+                  src={URL.createObjectURL(data.personal_info.image)}
+                  alt="Profile"
+                  className="mx-auto mb-4 h-32 w-32 rounded-full border-4 border-white object-cover shadow-sm"
+                />
+              </div>
+            ) : null
+          )}
 
           <h1 className="break-words text-2xl font-bold">
             {info.full_name || "Your Name"}
@@ -152,7 +156,7 @@ const TwoColumnTemplate = ({ data, accentColor = "#2563eb" }) => {
       </aside>
 
       {/* Right Column */}
-      <main className="min-w-0 flex-1 space-y-7 p-7 sm:p-9">
+      <main className="w-[66%] shrink-0 min-w-0 space-y-7 p-9">
 
         {/* Summary */}
         {data.professional_summary && (
@@ -192,7 +196,10 @@ const TwoColumnTemplate = ({ data, accentColor = "#2563eb" }) => {
                     </span>
                   </div>
 
-                  <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
+                  <p
+                    className="mt-1 text-sm font-medium"
+                    style={{ color: accentColor }}
+                  >
                     {exp.company}
                   </p>
 
@@ -225,7 +232,10 @@ const TwoColumnTemplate = ({ data, accentColor = "#2563eb" }) => {
                   </h3>
 
                   {project.type && (
-                    <p className="mt-1 text-xs font-semibold" style={{ color: accentColor }}>
+                    <p
+                      className="mt-1 text-xs font-semibold"
+                      style={{ color: accentColor }}
+                    >
                       {project.type}
                     </p>
                   )}
@@ -279,6 +289,7 @@ const TwoColumnTemplate = ({ data, accentColor = "#2563eb" }) => {
             </div>
           </section>
         )}
+
       </main>
     </div>
   );

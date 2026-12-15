@@ -1,9 +1,11 @@
-import React from 'react'
-import MinimalImageTemplate from './templates/MinimalImageTemplate'
-import MinimalTemplate from './templates/MinimalTemplate'
-import ModernTemplate from './templates/ModernTemplate'
-import ClassicTemplate from './templates/ClassicTemplate'
-import AtsTemplate from './templates/AtsTemplate'
+
+import React, { useEffect, useRef, useState } from 'react';
+
+import MinimalImageTemplate from './templates/MinimalImageTemplate';
+import MinimalTemplate from './templates/MinimalTemplate';
+import ModernTemplate from './templates/ModernTemplate';
+import ClassicTemplate from './templates/ClassicTemplate';
+import AtsTemplate from './templates/AtsTemplate';
 import ExecutiveTemplate from './templates/ExecutiveTemplate';
 import ElegantTemplate from './templates/ElegantTemplate';
 import CreativeTemplate from './templates/CreativeTemplate';
@@ -20,20 +22,64 @@ import GradientTemplate from './templates/GradientTemplate';
 import TimelineTemplate from './templates/TimelineTemplate';
 import ProfessionalPhotoTemplate from './templates/ProfessionalPhotoTemplate';
 
+const A4_WIDTH = 794;
+const A4_HEIGHT = 1123;
 
 const ResumePreview = ({ data, templates, accentColor, classes = '' }) => {
+
+    const containerRef = useRef(null);
+    const previewRef = useRef(null);
+
+    const [scale, setScale] = useState(1);
+    const [previewHeight, setPreviewHeight] = useState(A4_HEIGHT);
+
+    useEffect(() => {
+
+        const updateSize = () => {
+            if (!containerRef.current || !previewRef.current) return;
+
+            const availableWidth = containerRef.current.clientWidth;
+
+            const newScale = Math.min(1, availableWidth / A4_WIDTH);
+
+            setScale(newScale);
+
+            const contentHeight = previewRef.current.scrollHeight;
+
+            setPreviewHeight(contentHeight * newScale);
+        };
+
+        updateSize();
+
+        const observer = new ResizeObserver(updateSize);
+
+        if (containerRef.current) {
+            observer.observe(containerRef.current);
+        }
+
+        if (previewRef.current) {
+            observer.observe(previewRef.current);
+        }
+
+        return () => observer.disconnect();
+
+    }, [data, templates, accentColor]);
 
     const renderTemplates = () => {
         switch (templates) {
             case 'modern':
                 return <ModernTemplate data={data} accentColor={accentColor} />;
+
             case 'minimal':
                 return <MinimalTemplate data={data} accentColor={accentColor} />;
+
             case 'minimal-image':
                 return <MinimalImageTemplate data={data} accentColor={accentColor} />;
-             case 'ats':
-             return <AtsTemplate data={data} accentColor={accentColor} />;
-             case 'executive':
+
+            case 'ats':
+                return <AtsTemplate data={data} accentColor={accentColor} />;
+
+            case 'executive':
                 return <ExecutiveTemplate data={data} accentColor={accentColor} />;
 
             case 'elegant':
@@ -81,76 +127,98 @@ const ResumePreview = ({ data, templates, accentColor, classes = '' }) => {
             default:
                 return <ClassicTemplate data={data} accentColor={accentColor} />;
         }
-    }
+    };
+
     return (
-        <div className='w-full bg-gray-100'>
-            <div id='resume-preview' className={"border border-gray-200 print:shadow-none print:border-none"
-                + classes
-            }>
+        <div
+            ref={containerRef}
+            className="resume-preview-container w-full bg-gray-100"
+            style={{
+                height: `${previewHeight}px`,
+                overflow: 'hidden'
+            }}
+        >
+            <div
+                ref={previewRef}
+                id="resume-preview"
+                className={
+                    "border border-gray-200 print:shadow-none print:border-none " +
+                    classes
+                }
+                style={{
+                    width: `${A4_WIDTH}px`,
+                    minHeight: `${A4_HEIGHT}px`,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'top left',
+                    boxSizing: 'border-box'
+                }}
+            >
                 {renderTemplates()}
             </div>
-          
-          
 
+            <style>{`
+                @page {
+                    size: A4;
+                    margin: 0;
+                }
 
+                @media print {
 
+                    * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                        color-adjust: exact !important;
+                    }
 
-<style jsx global>{`
-    @page {
-        size: A4;
-        margin: 0;
-    }
+                    html, body {
+                        width: 100%;
+                        height: auto;
+                        margin: 0;
+                        padding: 0;
+                        overflow: visible;
+                        background: white;
+                    }
 
-    @media print {
+                    .resume-preview-container {
+                        height: auto !important;
+                        overflow: visible !important;
+                    }
 
-        * {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-            color-adjust: exact !important;
-        }
+                    body *:not(#resume-preview, #resume-preview *) {
+                        visibility: hidden;
+                    }
 
-        html, body {
-            width: 100%;
-            height: auto;
-            margin: 0;
-            padding: 0;
-            overflow: visible;
-            background: white;
-        }
+                    #resume-preview,
+                    #resume-preview * {
+                        visibility: visible;
+                    }
 
-        body *:not(#resume-preview, #resume-preview *) {
-            visibility: hidden;
-        }
+                    #resume-preview {
+                        position: absolute;
+                        inset: 0;
+                        width: 210mm !important;
+                        min-height: 297mm;
+                        height: auto;
+                        margin: 0;
+                        padding: 15mm 10mm 10mm 10mm;
+                        overflow: visible;
+                        border: none;
+                        box-shadow: none;
+                        box-sizing: border-box;
+                        transform: none !important;
+                    }
 
-        #resume-preview,
-        #resume-preview * {
-            visibility: visible;
-        }
+                    .resume-section {
+                        break-inside: avoid;
+                    }
 
-        #resume-preview {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: auto;
-            margin: 0;
-            padding: 15mm 10mm 10mm 10mm;
-            overflow: visible;
-            border: none;
-            box-shadow: none;
-            box-sizing: border-box;
-        }
-
-        .resume-section {
-            break-inside: avoid;
-        }
-
-        h1, h2, h3 {
-            break-after: avoid;
-        }
-    }
-`}</style>
+                    h1, h2, h3 {
+                        break-after: avoid;
+                    }
+                }
+            `}</style>
         </div>
-    )
-}
+    );
+};
 
-export default ResumePreview
+export default ResumePreview;

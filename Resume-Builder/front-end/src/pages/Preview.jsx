@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { dummyResumeData } from '../assets/assets';
 import ResumePreview from '../components/ResumePreview';
 import Loader from '../../Loader'; // Adjust path if needed
 import { ArrowLeftIcon, Download } from 'lucide-react';
 import api from '../configs/api';
 
 const Preview = () => {
-  const { resumeId } = useParams(); // Fixed: Added parentheses ()
+  const { resumeId } = useParams();
 
   const [isLoading, setIsLoading] = useState(true);
   const [resumeData, setResumeData] = useState(null);
